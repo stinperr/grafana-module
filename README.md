@@ -1,16 +1,16 @@
 # Grafana Dashboards Terraform Module
 
-Terraform модуль для управления дашбордами и организациями в Grafana.
+Terraform module for managing dashboards and organizations in Grafana.
 
-## Возможности
+## Features
 
-- Создание организаций в Grafana
-- Создание дашбордов из локальных JSON файлов
-- Создание дашбордов из Grafana.com по gnetId
-- Гибкая привязка дашбордов к организациям
-- Автоматическое создание папок
+- Creating organizations in Grafana
+- Creating dashboards from local JSON files
+- Creating dashboards from Grafana.com using gnetId
+- Flexible linking of dashboards to organizations
+- Automatic folder creation
 
-## Использование
+## Usage
 
 ```hcl
 module "grafana_dashboards" {
