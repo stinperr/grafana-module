@@ -79,7 +79,7 @@ module "grafana_dashboards" {
 | dashboard_id_ids | Map of gnetId dashboard keys to their IDs |
 | dashboard_id_uids | Map of gnetId dashboard keys to their UIDs |
 
-## Структура переменных
+## Variable structure
 
 ### organizations
 
