@@ -4,7 +4,7 @@ terraform {
   required_providers {
     grafana = {
       source  = "grafana/grafana"
-      version = ">= 2.9.0"
+      version = ">= 2.0"
     }
   }
 }
@@ -14,25 +14,20 @@ provider "grafana" {
   auth = var.grafana_auth
 }
 
-module "grafana_dashboards" {
+module "grafana" {
   source = "../../"
 
   organizations = {
     dev = {
-      name   = "Development"
-      admins = ["dev-admin@company.com"]
+      name    = "Development"
+      admins  = ["admin@company.com"]
+      editors = ["dev-lead@company.com"]
     }
     prod = {
-      name   = "Production"
-      admins = ["prod-admin@company.com"]
-      editors = [
-        "sre-team@company.com",
-        "platform-team@company.com"
-      ]
-    }
-    staging = {
-      name   = "Staging"
-      admins = ["staging-admin@company.com"]
+      name    = "Production"
+      admins  = ["admin@company.com"]
+      editors = ["sre@company.com"]
+      viewers = ["readonly@company.com"]
     }
   }
 
@@ -40,51 +35,98 @@ module "grafana_dashboards" {
     custom-app = {
       json_path     = "${path.module}/dashboards/custom-app.json"
       folder        = "Applications"
-      organizations = ["dev", "prod", "staging"]
-    }
-    api-gateway = {
-      json_path     = "${path.module}/dashboards/api-gateway.json"
-      folder        = "Applications"
-      organizations = ["prod"]
+      organizations = ["dev", "prod"]
     }
   }
 
   dashboards_from_id = {
     node-exporter = {
       gnet_id       = 1860
-      revision      = 37
       folder        = "Infrastructure"
-      organizations = ["dev", "prod", "staging"]
+      organizations = ["dev", "prod"]
       datasources = {
         DS_PROMETHEUS = "prometheus"
       }
     }
     nginx = {
       gnet_id       = 12708
-      folder        = "Web Servers"
+      folder        = "Web"
       organizations = ["prod"]
       datasources = {
         DS_PROMETHEUS = "prometheus"
       }
     }
-    kubernetes-cluster = {
-      gnet_id       = 7249
-      folder        = "Kubernetes"
-      organizations = ["prod", "staging"]
-      datasources = {
-        DS_PROMETHEUS = "prometheus"
-      }
+  }
+
+  users = {
+    john = {
+      email    = "john@company.com"
+      name     = "John Doe"
+      password = var.default_password
+    }
+    jane = {
+      email    = "jane@company.com"
+      name     = "Jane Smith"
+      password = var.default_password
+    }
+    bob = {
+      email    = "bob@company.com"
+      name     = "Bob Wilson"
+      password = var.default_password
     }
   }
-}
 
-output "organization_ids" {
-  value = module.grafana_dashboards.organization_ids
-}
+  teams = {
+    devops = {
+      name    = "DevOps Team"
+      org_key = "prod"
+      members = ["john@company.com", "jane@company.com"]
+    }
+    developers = {
+      name    = "Developers"
+      org_key = "dev"
+      members = ["jane@company.com", "bob@company.com"]
+    }
+  }
 
-output "dashboard_uids" {
-  value = merge(
-    module.grafana_dashboards.dashboard_json_uids,
-    module.grafana_dashboards.dashboard_id_uids
-  )
+  service_accounts = {
+    terraform = {
+      name    = "terraform-automation"
+      org_key = "prod"
+      role    = "Admin"
+    }
+    alerting = {
+      name    = "alerting-service"
+      org_key = "prod"
+      role    = "Editor"
+    }
+  }
+
+  service_account_tokens = {
+    terraform-ci = {
+      service_account_key = "terraform"
+      name                = "ci-cd-pipeline"
+      seconds_to_live     = 86400
+    }
+  }
+
+  folder_permissions = {
+    infra-prod = {
+      folder_key = "Infrastructure-prod"
+      permissions = [
+        { role = "Viewer", permission = "View" },
+        { team_key = "devops", permission = "Admin" }
+      ]
+    }
+  }
+
+  dashboard_permissions = {
+    node-exporter-prod = {
+      dashboard_id_key = "node-exporter-prod"
+      permissions = [
+        { role = "Viewer", permission = "View" },
+        { team_key = "devops", permission = "Edit" }
+      ]
+    }
+  }
 }
