@@ -20,7 +20,7 @@ variable "dashboards_from_json" {
   description = "Dashboards to create from local JSON files"
   type = map(object({
     json_path     = string
-    folder        = optional(string, "General")
+    folder        = optional(string, null)
     organizations = set(string)
     overwrite     = optional(bool, true)
     message       = optional(string, "Managed by Terraform")
@@ -38,7 +38,7 @@ variable "dashboards_from_id" {
   type = map(object({
     gnet_id       = number
     revision      = optional(number, null)
-    folder        = optional(string, "General")
+    folder        = optional(string, null)
     organizations = set(string)
     datasources   = optional(map(string), {})
     overwrite     = optional(bool, true)

@@ -49,7 +49,7 @@ locals {
           title   = dash.folder
           org_key = org_key
         }
-      ]
+      ] if dash.folder != null
     ],
     [
       for dash_key, dash in var.dashboards_from_id : [
@@ -58,7 +58,7 @@ locals {
           title   = dash.folder
           org_key = org_key
         }
-      ]
+      ] if dash.folder != null
     ]
   ]))
 
